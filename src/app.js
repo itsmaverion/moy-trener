@@ -72,19 +72,13 @@ function bodySvg(side, c1, c2 = []) {
 }
 const bodies = (a, b) => `<div class="bodies">${bodySvg('front', a, b)}${bodySvg('back', a, b)}</div>`;
 const dayMus = d => { const a = new Set, b = new Set; DAYS[d].ex.forEach(([id]) => { EX[id].m.forEach(m => a.add(m)); (EX[id].m2 || []).forEach(m => b.add(m)); }); return [[...a], [...b].filter(m => !a.has(m))]; };
-const CUSTOM = {
-  cottage: '<path fill="#fff" d="M7 14c1-6 6-6 8-5 2-4 8-3 9 1 3 0 4 3 3 6z"/><path fill="#d9dce6" d="M9 13a2 2 0 013-1 2 2 0 013 1zM18 12a2 2 0 014 1z"/><path fill="#3f63e8" d="M3 15h26c0 8-5 12-13 12S3 23 3 15z"/><path fill="#2b49c0" d="M6 21c2 4 5 6 10 6s8-2 10-6z"/>',
-  buck: '<path fill="#8a5a34" d="M6 15c1-6 6-8 10-8s9 2 10 8z"/><path fill="#5f3a1f" d="M10 13l2-2 2 2-2 2zM17 11l2-2 2 2-2 2zM14 9l2-1 1 2-2 1zM20 14l2-1 1 2h-3z"/><path fill="#f2a33a" d="M3 15h26c0 8-5 12-13 12S3 23 3 15z"/><path fill="#d3821c" d="M6 21c2 4 5 6 10 6s8-2 10-6z"/>',
-  bowlY: '<path fill="#e9cf93" d="M5 15c2-5 7-6 11-6s9 1 11 6z"/><path fill="#c7a55c" d="M10 13c3-3 9-3 12 0-3 2-9 2-12 0z"/><circle cx="16" cy="12.500" r="1.500" fill="#b3401f"/><path fill="#36a06a" d="M3 15h26c0 8-5 12-13 12S3 23 3 15z"/><path fill="#26794f" d="M6 21c2 4 5 6 10 6s8-2 10-6z"/>',
-  kefir: '<path fill="#e4e7f2" d="M12 3h8v4l3 6v14a2 2 0 01-2 2H11a2 2 0 01-2-2V13l3-6z"/><path fill="#fff" d="M12 8l-2 5v13h4V8z"/><path fill="#36a06a" d="M12 2h8v4h-8zM9 15h14v8H9z"/><path fill="#fff" d="M12 18h8v2h-8z"/>',
-  yogurt: '<path fill="#f7f7fb" d="M7 9h18l-2 17a3 3 0 01-3 3h-8a3 3 0 01-3-3z"/><path fill="#e2577e" d="M8 14h16l-1 8H9z"/><path fill="#c9cddc" d="M6 6h20v4H6z"/><circle cx="16" cy="18" r="3" fill="#fff"/>',
-  shaker: '<path fill="#454c66" d="M9 5h14l1 6H8z"/><path fill="#ef3526" d="M12 2h6v4h-6z"/><path fill="#c8d2ff" d="M8 11h16l-2 17a2 2 0 01-2 2h-8a2 2 0 01-2-2z"/><path fill="#a4683f" d="M9 17h14l-1 11a2 2 0 01-2 2h-8a2 2 0 01-2-2z"/><path stroke="#fff" d="M19 20h2M19 23h2"/>',
-  pb: '<path fill="#c98a45" d="M7 9h18v17a3 3 0 01-3 3H10a3 3 0 01-3-3z"/><path fill="#a86a2b" d="M7 24h18v2a3 3 0 01-3 3H10a3 3 0 01-3-3z"/><path fill="#ef3526" d="M6 4h20v6H6z"/><path fill="#fff3dc" d="M9 14h14v8H9z"/><path fill="#b97a37" d="M13 18a2 2 0 013-1 2 2 0 013 1 2 2 0 01-3 1 2 2 0 01-3-1z"/>',
-  own: '<circle cx="16" cy="16" r="13" fill="#dfe3f3"/><circle cx="16" cy="16" r="8" fill="#fff"/>'
-};
-const art = (a, cl = '') => `<svg class="art ${cl}" viewBox="0 0 32 32" aria-hidden="true">${a?.[0] === '*' ? CUSTOM[a.slice(1)] || CUSTOM.own : FOOD_ART[a] || CUSTOM.own}</svg>`;
+const OWN_ART = '<circle cx="16" cy="16" r="13" fill="#dfe3f3"/><circle cx="16" cy="16" r="8" fill="#fff"/>';
+const PIC = Object.fromEntries(Object.entries(FOOD).map(([k, f]) => [f[1], k])); /* ключ картинки в старых записях → продукт */
+const img = (src, cl, alt = '') => `<img class="${cl}" src="img/${src}.webp" alt="${alt}" loading="lazy" decoding="async">`;
+const art = a => PIC[a] ? img('f/' + PIC[a], 'art') : `<svg class="art" viewBox="0 0 32 32" aria-hidden="true">${OWN_ART}</svg>`;
+const plate = (id, cl = 'mp') => img('m/' + id, cl);
 const foods = () => ({ ...FOOD, ...Object.fromEntries(prof().own.map(o => ['own_' + o.id, [o.n, '*own', o.k, o.p, o.f, o.c, 100, 100, 5, 'Моё']])) });
-const thumb = id => `<div class="th">${FIG.svg(EX[id], .55)}</div>`;
+const thumb = id => img('ex/' + id + '-t', 'th');
 const mnames = a => a.map(m => MUS[m]).join(', ');
 const bar = (v, t, cl = '') => `<div class="bar0"><i class="${cl}" style="width:${Math.min(100, v / t * 100)}%"></i></div>`;
 const seg = (g, o) => `<div class="seg">${o.map(([v, n]) => `<button data-a="seg" data-g="${g}" data-v="${v}" aria-pressed="${ui[g] === v}">${n}</button>`).join('')}</div>`;
@@ -116,7 +110,7 @@ const plan = () => ORDER.map(k => { const d = DAYS[k], next = stage().day === k;
 const lib = () => { const g = {}; Object.values(EX).forEach(e => (g[MUS[e.m[0]]] ??= []).push(e)); return Object.entries(g).map(([n, l]) => `<div><h3 style="margin-top:12px">${n}</h3>${l.map(e => `<button class="li" data-a="ex" data-id="${e.id}">${thumb(e.id)}<span><b>${e.n}</b><small>${mnames([...e.m, ...(e.m2 || [])]).toLowerCase()}</small></span></button>`).join('')}</div>`).join(''); };
 
 const PER = { 'каждая': 'Пиши вес одной гантели.', 'с грифом': 'Пиши вес вместе с грифом.', 'на каждую руку': 'Повторы на каждую руку.', 'на сторону': 'Повторы на каждую сторону.' };
-const stageFig = id => `<div class="stage"><span class="phase" data-ph></span><svg class="fig" viewBox="${EX[id].z || '0 0 300 230'}" data-anim="${id}" role="img" aria-label="Анимация техники: ${EX[id].n}">${FIG.draw(EX[id], 0)}</svg></div>`;
+const stageFig = id => `<div class="stage"><canvas data-anim="${id}" role="img" aria-label="Анимация техники: ${EX[id].n}"></canvas><span class="phase" data-ph></span></div>`;
 const howto = id => { const e = EX[id]; return `<ol class="cue">${e.c.map(c => `<li>${c}</li>`).join('')}</ol><p class="note"><b>Частая ошибка.</b> ${e.w}</p>`; };
 function session() {
   const c = act.ex[act.i], e = EX[c.id], ph = PHASES[act.ph], all = act.ex.every(x => x.sets.every(s => s.d)), sec = e.u === 'sec';
@@ -136,8 +130,8 @@ V.food = () => {
   return `<section class="field"><div class="w st"><h1>Питание</h1><p>${T.k} ккал и ${T.p} г белка в день. Это небольшой плюс к расходу: мышцам хватает, рельеф остаётся.</p></div></section><div class="w"><section class="sec st">${seg('fd', [['log', 'Дневник'], ['menu', 'Меню'], ['meals', 'Сборки'], ['home', 'Продукты']])}${{ log: fdLog, menu: fdMenu, meals: fdMeals, home: fdHome }[ui.fd]()}</section></div>`;
 };
 const fdLog = () => { const k = ui.date, D = dayDoc(k), T = target(); return `<div class="row sp"><button class="ib" data-a="day" data-v="-1" aria-label="Предыдущий день">${I.l}</button><b>${k === key() ? 'Сегодня' : k === shift(key(), -1) ? 'Вчера' : fmt(k)}</b><button class="ib" data-a="day" data-v="1" ${k >= key() ? 'disabled style="opacity:.3"' : ''} aria-label="Следующий день">${I.r}</button></div>${macro(eaten(k), T)}<div class="row"><button class="btn grow" data-a="addfood">Добавить продукт</button>${sample ? '<button class="btn ol grow" data-a="aifood">Описать словами</button>' : ''}</div>
-  <div>${D.food.length ? D.food.map((f, i) => `<button class="li" data-a="editfood" data-i="${i}">${art(f.a)}<span class="grow"><b>${esc(f.n)}</b><small>${f.g ? Math.round(f.g) + ' г · ' : ''}белок ${Math.round(f.p)} г</small></span><b>${Math.round(f.k)}</b></button>`).join('') : `<div class="note st"><b>Пока пусто</b><p>Быстрее всего отметить готовую сборку: одно нажатие, и вся порция в дневнике.</p><button class="btn" data-a="seg" data-g="fd" data-v="meals">Открыть сборки</button></div>`}</div>${D.food.length ? '' : `<button class="lnk" data-a="copyday">Повторить вчерашний день</button>`}${water(D, k)}`; };
-const mealRow = (id, extra = '') => { const m = MEALS[id], s = mealSum(m[3]); return `<div class="li"><button class="grow row" data-a="meal" data-m="${id}" style="text-align:start"><span class="grow"><span class="arts">${m[3].slice(0, 5).map(([f]) => art(FOOD[f][1])).join('')}</span><b>${m[0]}</b><small>${Math.round(s[0])} ккал, белок ${Math.round(s[1])} г · ${plural(m[1], 'минута', 'минуты', 'минут')}${extra}</small></span></button><button class="chip" data-a="ate" data-m="${id}">Съел</button></div>`; };
+  <div>${D.food.length ? D.food.map((f, i) => `<button class="li" data-a="editfood" data-i="${i}">${MEALS[f.m] ? plate(f.m, 'art') : art(f.a)}<span class="grow"><b>${esc(f.n)}</b><small>${f.g ? Math.round(f.g) + ' г · ' : ''}белок ${Math.round(f.p)} г</small></span><b>${Math.round(f.k)}</b></button>`).join('') : `<div class="note st"><b>Пока пусто</b><p>Быстрее всего отметить готовую сборку: одно нажатие, и вся порция в дневнике.</p><button class="btn" data-a="seg" data-g="fd" data-v="meals">Открыть сборки</button></div>`}</div>${D.food.length ? '' : `<button class="lnk" data-a="copyday">Повторить вчерашний день</button>`}${water(D, k)}`; };
+const mealRow = (id, extra = '') => { const m = MEALS[id], s = mealSum(m[3]); return `<div class="li"><button class="grow row" data-a="meal" data-m="${id}" style="text-align:start">${plate(id)}<span class="grow"><b>${m[0]}</b><small>${Math.round(s[0])} ккал, белок ${Math.round(s[1])} г · ${plural(m[1], 'минута', 'минуты', 'минут')}${extra}</small></span></button><button class="chip" data-a="ate" data-m="${id}">Съел</button></div>`; };
 const fdMenu = () => { const T = target(); return `<p>Три дня на одних и тех же продуктах. Готовишь рис и яйца один раз, остальное собираешь. Дни 4–6 повторяют 1–3.</p>${MENU.map((m, i) => { const s = m.map(k => mealSum(MEALS[k][3])).reduce((a, b) => a.map((x, j) => x + b[j])), d = Math.round((s[0] - T.k) / 10) * 10; return `<div><div class="row sp"><h2>День ${i + 1}</h2><small>${Math.round(s[0])} ккал, белок ${Math.round(s[1])} г</small></div>${m.map(k => mealRow(k)).join('')}${Math.abs(d) > 150 ? `<p class="mut">${d > 0 ? `На ${d} ккал больше цели: уменьши порцию крупы или пропусти перекус.` : `До цели не хватает ${-d} ккал: добавь стакан молока и горсть орехов.`}</p>` : ''}</div>`; }).join('')}<button class="btn wide" data-a="seg" data-g="fd" data-v="home">Что купить под это меню</button>`; };
 const pantry = () => ({ k: 'pantry', st: {}, days: 3, ...(Store.get('pantry') || {}) });
 function fdMeals() {
@@ -301,7 +295,7 @@ const A = {
   again: d => { const { t, ...f } = dayDoc(ui.date).food[+d.i]; logFood([f]); close(); render(); },
   delfood: d => { const D = dayDoc(ui.date); saveDay(ui.date, { food: D.food.filter((_, i) => i !== +d.i) }); close(); render(); },
   copyday: () => { const y = dayDoc(shift(ui.date, -1)).food; if (!y.length) return toast('Вчера записей нет'); logFood(y.map(({ t, ...f }) => f)); render(); },
-  meal: d => { const m = MEALS[d.m], s = mealSum(m[3]); sheet(`<p>${m[4]}</p><div>${m[3].map(([f, g]) => `<div class="li">${art(FOOD[f][1])}<b class="grow">${FOOD[f][0]}</b><span>${g} г</span></div>`).join('')}</div><p><b>${Math.round(s[0])} ккал</b>, белок ${Math.round(s[1])}, жиры ${Math.round(s[2])}, углеводы ${Math.round(s[3])} г</p><div class="k2"><button class="btn ol" data-a="ate" data-m="${d.m}" data-x="0.5">Половина</button><button class="btn" data-a="ate" data-m="${d.m}">Съел порцию</button></div>`, m[0]); },
+  meal: d => { const m = MEALS[d.m], s = mealSum(m[3]); sheet(`${plate(d.m, 'hero')}<p>${m[4]}</p><div>${m[3].map(([f, g]) => `<div class="li">${art(FOOD[f][1])}<b class="grow">${FOOD[f][0]}</b><span>${g} г</span></div>`).join('')}</div><p><b>${Math.round(s[0])} ккал</b>, белок ${Math.round(s[1])}, жиры ${Math.round(s[2])}, углеводы ${Math.round(s[3])} г</p><div class="k2"><button class="btn ol" data-a="ate" data-m="${d.m}" data-x="0.5">Половина</button><button class="btn" data-a="ate" data-m="${d.m}">Съел порцию</button></div>`, m[0]); },
   ate: d => { const m = MEALS[d.m], x = +(d.x || 1), s = mealSum(m[3]).map(v => v * x), g = sum(m[3].map(i => i[1])) * x; logFood([{ m: d.m, n: m[0] + (x < 1 ? ', половина' : ''), a: FOOD[m[3][0][0]][1], g, k: s[0], p: s[1], f: s[2], c: s[3] }]); close(); render(); },
   mtype: d => { ui.mtype = ui.mtype === d.v ? '' : d.v; render(); }, days: d => { Store.set('pantry', { ...pantry(), days: +d.v }); render(); },
   stock: d => { const p = pantry(); Store.set('pantry', { ...p, st: { ...p.st, [d.id]: ((p.st[d.id] || 0) + 1) % 3 } }); render(); }, bought: d => { const p = pantry(); Store.set('pantry', { ...p, st: { ...p.st, [d.id]: 1 } }); render(); },
@@ -338,10 +332,23 @@ document.addEventListener('focusin', e => { if (e.target.dataset?.in) e.target.s
 document.addEventListener('keydown', e => { if ($('#sheet').hidden) return; if (e.key === 'Escape') close(); if (e.key === 'Tab') { const f = [...$('#sheet').querySelectorAll('button,input,select,textarea')], a = document.activeElement; if (e.shiftKey && (a === f[0] || a === $('#sheet>div'))) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); } } });
 
 /* ---------- анимация ---------- */
+const reels = new Map(), COLS = 5;
+/* лента кадров упражнения: 5 в ряд; в памяти держим три последние */
+function reel(id) {
+  let m = reels.get(id); if (m) { reels.delete(id); reels.set(id, m); return m; }
+  m = new Image(); m.src = `img/ex/${id}.webp`; m.decode().then(() => { m.ok = 1; }, () => reels.delete(id)); reels.set(id, m); if (reels.size > 3) reels.delete(reels.keys().next().value); return m;
+}
+function paint(c, k) {
+  const m = reel(c.dataset.anim); if (!m.ok) return; const q = Math.min(devicePixelRatio || 1, 2.5), w = Math.round(c.clientWidth * q), h = Math.round(c.clientHeight * q); if (!w || !h) return;
+  const n = m.width > m.height ? 20 : 1, z = n > 1 ? m.width / COLS : m.width, f = k * (n - 1), a = Math.floor(f), t = f - a, sig = m.src + w + h + f.toFixed(2); if (c.sig === sig) return; c.sig = sig;
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } const g = c.getContext('2d'), s = Math.min(w, h), x = Math.round((w - s) / 2), y = Math.round((h - s) / 2);
+  const put = (i, o) => { const u = i % COLS * z, v = Math.floor(i / COLS) * z; g.globalAlpha = o; if (x) { g.drawImage(m, u + 1, v, 2, z, 0, y, x + 1, s); g.drawImage(m, u + z - 3, v, 2, z, x + s - 1, y, w - x - s + 1, s); } g.drawImage(m, u + .5, v + .5, z - 1, z - 1, x, y, s, s); };
+  put(a, 1); if (t > .02 && a < n - 1) put(a + 1, t); g.globalAlpha = 1;
+}
 const calm = matchMedia('(prefers-reduced-motion:reduce)'); let lastF = 0;
 function loop(t) {
   requestAnimationFrame(loop); if (t - lastF < 30) return; lastF = t;
-  for (const s of document.querySelectorAll('[data-anim]')) { const r = s.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) continue; const x = EX[s.dataset.anim]; const [k, up] = calm.matches ? [t % 6000 < 3000 ? 0 : 1, t % 6000 >= 3000] : FIG.phase(x, t); s.innerHTML = FIG.draw(x, k); const p = s.parentNode.querySelector('[data-ph]'); if (p) { const tx = calm.matches ? (k ? 'Конец движения' : 'Начало движения') : x.stat ? 'Плавно, дыши' : up ? 'Усилие, выдох' : 'Медленно, вдох'; if (p.textContent !== tx) { p.textContent = tx; p.classList.toggle('up', !!up && !x.stat); } } }
+  for (const s of document.querySelectorAll('[data-anim]')) { const r = s.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) continue; const x = EX[s.dataset.anim]; const [k, up] = calm.matches ? [t % 6000 < 3000 ? 0 : 1, t % 6000 >= 3000] : phase(x, t); paint(s, k); const p = s.parentNode.querySelector('[data-ph]'); if (p) { const tx = calm.matches ? (k ? 'Конец движения' : 'Начало движения') : x.stat ? 'Плавно, дыши' : up ? 'Усилие, выдох' : 'Медленно, вдох'; if (p.textContent !== tx) { p.textContent = tx; p.classList.toggle('up', !!up && !x.stat); } } }
 }
 requestAnimationFrame(loop);
 
