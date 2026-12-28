@@ -55,7 +55,7 @@ S = {
  'dbpress': e2(daf=(.13, .02), hw=(.34, .17), ew=(.42, .30), th=IN, cam=62, eq='db', hu=.585, set=lambda r: bench(-.75, .42, .47), fl=1),
  'bbpress': e2(daf=(.09, .0), hw=(.36, .36), ew=(.42, .40), th=IN, cam=48, eq='bb', hu=.585, el=.3, set=lambda r: bench(-.75, .42, .47)),
  'incline': e2(hw=(.33, .17), ew=(.42, .30), th=IN, cam=60, eq='db', set='incline'),
- 'pushup': e2(hw=(.29, .29), ew=(.42, .30), flat=FW, th=IN, cam=68, abs=1),
+ 'pushup': e2(hw=(.33, .33), ew=(.42, .30), flat=FW, th=IN, cam=68, abs=1),
  'ohpress': e2(hw=(.34, .18), ew=(.42, .30), th=IN, cam=42, eq='db', set='ohpress'),
  'latraise': e2(th=(FW, FW), cam=22, eq='db', da=(.03, .10), de=(-.02, .04)),
  'cablerow': e2(hw=(.09, .09), ew=(.14, .20), th=UP, cam=66, set='cablerow'),
@@ -85,7 +85,7 @@ S = {
  'neckext': e2(hw=(.24, .24), ew=(.30, .30), th=FW, cam=72, zoom=1, hu=.625, set=lambda r: bench(-.75, .22, .52)),
  'chintuck': e2(hw=(.27, .27), ew=(.28, .28), flat=DN, th=FW, cam=78, close=1),
  'wallslide': e2(flat=UP, th=IN, cam=28, da=(-.06, -.06), de=(-.06, -.06), set='wall'),
- 'pecstretch': e2(flat=UP, th=IN, cam=30, da=(-.02, -.10), de=(-.04, -.12), set='door'),
+ 'pecstretch': e2(flat=UP, th=IN, cam=112, da=(-.02, -.10), de=(-.04, -.12), set='door'),
  'birddog': e2(hw=(.17, .17), ew=(.19, .19), flat=FW, th=IN, cam=66, two=1, abs=1, set='mat'),
  'bandrot': e2(th=UP, cam=22, da=(.24, .16), de=(-.02, -.02), set='band'),
 }

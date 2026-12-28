@@ -45,20 +45,22 @@ class Rig:
         # плечи и руки
         chest = T
         for S, sg in (('L', 1), ('R', -1)):
-            Hs = chest @ s.h['upperarm01.' + S]; g = p['hand'][S]; v = R0.transposed() @ (g - Hs); el = math.degrees(math.atan2(v.z, math.hypot(v.x, v.y))); lift = max(0, min(28, (el + 5) * .33)) + p.get('shrug', 0)
+            Hs = chest @ s.h['upperarm01.' + S]; g = p['hand'][S]; v = R0.transposed() @ (g - Hs); el = math.degrees(math.atan2(v.z, math.hypot(v.x, v.y))); fk = p.get('fk', {}).get(S); el = math.degrees(math.asin(max(-1, min(1, (R0.transposed() @ fk[0].normalized()).z)))) if fk else el; lift = max(0, min(28, (el + 5) * .33)) + p.get('shrug', 0)
             rc = R0 @ M.Rotation(-math.radians(lift) * sg, 3, 'Y') @ M.Rotation(math.radians(p.get('retract', 0)) * sg, 3, 'Z'); cl = rotabout(chest, 'clavicle.' + S, rc); ov['clavicle.' + S] = rc
             Hs = cl @ s.h['upperarm01.' + S]; d0, t0, n0, hl = s.hand[S]; th = p['thumb'][S]; fl = p['flat'].get(S); wr = g
-            for _ in range(6):
-                e, w = ik(Hs, wr, s.lup, s.lfo, p['elbow'][S]); d = fl if fl is not None else (w - e).normalized()
-                HR = frame(d, th) @ frame(d0, t0).transposed(); pn = HR @ n0; wr = g - (HR @ d0) * (hl * .95) - pn * (.032 if fl is None else .02)
-            J['e' + S], J['w' + S], J['g' + S], J['s' + S] = e, w, w + (g - wr), Hs
+            pal = p.get('pal', {}).get(S)
+            for it in range(24):
+                e, w = (Hs + fk[0].normalized() * s.lup, Hs + fk[0].normalized() * s.lup + fk[1].normalized() * s.lfo) if fk else ik(Hs, wr, s.lup, s.lfo, p['elbow'][S]); d = fl if fl is not None else (w - e).normalized()
+                grip = fl is None and p.get('grip', 1); HR = (frame(th, d) @ frame(t0, d0).transposed()) if grip else (frame(d, th) @ frame(d0, t0).transposed()); HR = frame(pal[0], pal[1]) @ frame(d0, n0).transposed() if pal else HR; pn = HR @ n0; wr = wr.lerp(g - (HR @ d0) * (hl * .95) - pn * (.032 if fl is None else .02), 1 if it < 2 else .5)
+            J['e' + S], J['w' + S], J['g' + S], J['s' + S] = e, w, w + (HR @ d0) * (hl * .95) + pn * (.032 if fl is None else .02), Hs
             ru, rf = s.h['upperarm01.' + S], s.h['lowerarm01.' + S]; rw = s.h['wrist.' + S]
             hin = (e - Hs).cross(w - e); rh = (rf - ru).cross(rw - rf)
             if hin.length < .004: hin = R0 @ (rh if 1 else rh)
             UA = frame(e - Hs, hin) @ frame(rf - ru, rh).transposed(); FA = frame(w - e, hin) @ frame(rw - rf, rh).transposed()
+            J['miss' + S] = 0 if fk else (J['g' + S] - g).length; J['pn' + S], J['ax' + S], J['wa' + S] = pn, (HR @ t0).normalized(), math.degrees((HR @ d0).angle(w - e)) ; J['tw' + S] = 0
             q = (HR @ FA.transposed()).to_quaternion(); ax = (w - e).normalized(); tw = 2 * math.atan2(V((q.x, q.y, q.z)).dot(ax), q.w); tw = (tw + math.pi) % (2 * math.pi) - math.pi
-            ov['upperarm01.' + S] = UA; ov['lowerarm01.' + S] = M.Rotation(tw * .3, 3, ax) @ FA; ov['lowerarm02.' + S] = M.Rotation(tw * .72, 3, ax) @ FA; ov['wrist.' + S] = HR
-            c = p.get('curl', 1) if fl is None else .08; ax0 = t0  # ось сгиба пальцев = ось большого пальца
+            J['tw' + S] = math.degrees(tw); ov['upperarm01.' + S] = UA; ov['lowerarm01.' + S] = M.Rotation(tw * .3, 3, ax) @ FA; ov['lowerarm02.' + S] = M.Rotation(tw * .72, 3, ax) @ FA; ov['wrist.' + S] = HR
+            c = .3 if pal else p.get('curl', 1) if fl is None else .08; ax0 = t0  # ось сгиба пальцев = ось большого пальца
             sgn = 1 if (M.Rotation(.5, 3, t0) @ d0).dot(n0) > 0 else -1
             for f in '2345':
                 for k, a in ((1, 62), (2, 88), (3, 52)): ov[f'finger{f}-{k}.{S}'] = ('ax', t0 * sgn, math.radians(a * c))
